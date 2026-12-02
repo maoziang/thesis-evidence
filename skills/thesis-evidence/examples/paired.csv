@@ -1,0 +1,7 @@
+target,observed,baseline,candidate
+t01,20,22,21
+t02,22,20,21
+t03,24,25,25
+t04,26,,26
+t05,,23,22
+t06,25,25,
