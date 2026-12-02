@@ -51,11 +51,18 @@ def compare(stream):
     count = len(errors["baseline"])
     if count == 0:
         raise ValueError(f"no complete pairs among {len(seen)} records")
-    scores = {
-        model: {"mae": math.fsum(seq) / count,
-                "rmse": math.sqrt(math.fsum(x * x for x in seq) / count)}
-        for model, seq in errors.items()
-    }
+    scores = {}
+    for model, seq in errors.items():
+        scale = max(seq)
+        if scale == 0:
+            scores[model] = {"mae": 0.0, "rmse": 0.0}
+            continue
+        # Scaling first keeps small errors from vanishing when they are squared.
+        normalized = [error / scale for error in seq]
+        scores[model] = {
+            "mae": scale * (math.fsum(normalized) / count),
+            "rmse": scale * math.sqrt(math.fsum(x * x for x in normalized) / count),
+        }
     return {
         "total_rows": len(seen), "observed_rows": len(seen) - missing["observed"],
         "pair_count": count, "missing_by_column": missing, **scores,
